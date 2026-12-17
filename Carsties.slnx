@@ -12,4 +12,5 @@
   </Folder>
   <Project Path="AuctionService/AuctionService.csproj" />
   <Project Path="SearchService/SearchService.csproj" Id="279d0602-f877-491c-8e09-4a43a26da812" />
+  <Project Path="ServiceContracts/ServiceContracts.csproj" Id="3d654f07-9b25-4094-b274-8fdf51b7b502" />
 </Solution>

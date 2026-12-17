@@ -2,6 +2,8 @@ using AuctionService.Data;
 using AuctionService.Errors;
 using Mapster;
 using Microsoft.EntityFrameworkCore;
+using Wolverine;
+using Wolverine.RabbitMQ;
 
 TypeAdapterConfig.GlobalSettings.Scan(typeof(Program).Assembly);
 
@@ -17,6 +19,16 @@ builder.Services.AddDbContext<AuctionDbContext>(options =>
 });
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
+// Configure Wolverine with RabbitMQ
+builder.Host.UseWolverine(options =>
+{
+    options.UseRabbitMq(rabbit =>
+    {
+        rabbit.HostName = builder.Configuration["RabbitMQ:Host"] ?? "localhost";
+        rabbit.UserName = builder.Configuration["RabbitMQ:Username"] ?? "auctionuser";
+        rabbit.Password = builder.Configuration["RabbitMQ:Password"] ?? "auctionpassword";
+    }).AutoProvision();
+});
 
 var app = builder.Build();
 
