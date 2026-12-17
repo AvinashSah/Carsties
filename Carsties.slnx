@@ -11,4 +11,5 @@
     <File Path="specs/web-app.md" />
   </Folder>
   <Project Path="AuctionService/AuctionService.csproj" />
+  <Project Path="SearchService/SearchService.csproj" Id="279d0602-f877-491c-8e09-4a43a26da812" />
 </Solution>
