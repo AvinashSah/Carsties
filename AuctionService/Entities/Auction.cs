@@ -9,7 +9,7 @@ namespace AuctionService.Entities
         [MaxLength(36)]
         public required string Id { get; set; } = Guid.NewGuid().ToString();
         public int ReservePrice { get; set; } = 0;
-        public string Seller { get; set; }
+        public string? Seller { get; set; }
         public string? Winner { get; set; }
         public int? SoldAmount { get; set; }
         public int? CurrentHighBid { get; set; }
@@ -33,13 +33,13 @@ namespace AuctionService.Entities
         [MaxLength(36)]
         public string Id { get; set; } = Guid.NewGuid().ToString();
         [MaxLength(100)]
-        public string Make { get; set; }
+        public string? Make { get; set; }
         [MaxLength(100)]
-        public string Model { get; set; }
+        public string? Model { get; set; }
         [MaxLength(100)]
-        public string Color { get; set; }
+        public string? Color { get; set; }
         [MaxLength(256)]
-        public string Description { get; set; }
+        public string? Description { get; set; }
         public int Year { get; set; }
         public int Mileage { get; set; }
         [MaxLength(200)]

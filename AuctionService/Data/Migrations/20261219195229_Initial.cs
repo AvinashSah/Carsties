@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace AuctionService.Data.Migrations;
 
 /// <inheritdoc />
-public partial class _20261210194047_InitialCreate : Migration
+public partial class _20261219195229_Initial : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -17,7 +17,7 @@ public partial class _20261210194047_InitialCreate : Migration
             {
                 Id = table.Column<string>(type: "character varying(36)", maxLength: 36, nullable: false),
                 ReservePrice = table.Column<int>(type: "integer", nullable: false),
-                Seller = table.Column<string>(type: "text", nullable: false),
+                Seller = table.Column<string>(type: "text", nullable: true),
                 Winner = table.Column<string>(type: "text", nullable: true),
                 SoldAmount = table.Column<int>(type: "integer", nullable: true),
                 CurrentHighBid = table.Column<int>(type: "integer", nullable: true),
@@ -36,10 +36,10 @@ public partial class _20261210194047_InitialCreate : Migration
             columns: table => new
             {
                 Id = table.Column<string>(type: "character varying(36)", maxLength: 36, nullable: false),
-                Make = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
-                Model = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
-                Color = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
-                Description = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
+                Make = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                Model = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                Color = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                Description = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
                 Year = table.Column<int>(type: "integer", nullable: false),
                 Mileage = table.Column<int>(type: "integer", nullable: false),
                 ImageUrl = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false)

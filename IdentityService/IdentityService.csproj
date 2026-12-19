@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <RootNamespace>IdentityService</RootNamespace>
+
+        <NoWarn>$(NoWarn);IDE0130</NoWarn><!-- Namespace does not match folder structure -->
+        <NoWarn>$(NoWarn);CA2007</NoWarn><!-- Do not directly await a Task -->
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="Duende.IdentityServer.AspNetIdentity" Version="8.1.0"/>
+        <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="10.0.16"/>
+        <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16"/>
+        <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="10.0.16"/>
+        <!-- Pins a patched version of a transitive dependency of Microsoft.IdentityModel.Tokens (GHSA-jhxf-6qff-p2jg). Remove once it depends on Microsoft.Bcl.Cryptography 10.0.16 or later. -->
+        <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16"/>
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.16">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+        <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
+        <PackageReference Include="Serilog.AspNetCore" Version="10.0.0"/>
+        <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16"/>
+    </ItemGroup>
+</Project>

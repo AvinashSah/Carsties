@@ -16,14 +16,15 @@ partial class AuctionDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261210194047_InitialCreate";
+    public override string LastMigrationId => "20261219195229_Initial";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
             .HasAnnotation("ProductVersion", "11.0.1")
-            .HasAnnotation("Relational:MaxIdentifierLength", 63);
+            .HasAnnotation("Relational:MaxIdentifierLength", 63)
+            .HasAnnotation("WolverineEnabled", "true");
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
@@ -46,7 +47,6 @@ partial class AuctionDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("integer");
 
                 b.Property<string>("Seller")
-                    .IsRequired()
                     .HasColumnType("text");
 
                 b.Property<int?>("SoldAmount")
@@ -73,12 +73,10 @@ partial class AuctionDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(36)");
 
                 b.Property<string>("Color")
-                    .IsRequired()
                     .HasMaxLength(100)
                     .HasColumnType("character varying(100)");
 
                 b.Property<string>("Description")
-                    .IsRequired()
                     .HasMaxLength(256)
                     .HasColumnType("character varying(256)");
 
@@ -88,7 +86,6 @@ partial class AuctionDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(200)");
 
                 b.Property<string>("Make")
-                    .IsRequired()
                     .HasMaxLength(100)
                     .HasColumnType("character varying(100)");
 
@@ -96,7 +93,6 @@ partial class AuctionDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("integer");
 
                 b.Property<string>("Model")
-                    .IsRequired()
                     .HasMaxLength(100)
                     .HasColumnType("character varying(100)");
 
@@ -106,6 +102,102 @@ partial class AuctionDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("Items");
+            });
+
+        modelBuilder.Entity("Wolverine.EntityFrameworkCore.Internals.IncomingMessage", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<int>("Attempts")
+                    .HasColumnType("integer")
+                    .HasColumnName("attempts");
+
+                b.Property<byte[]>("Body")
+                    .IsRequired()
+                    .HasColumnType("bytea")
+                    .HasColumnName("body");
+
+                b.Property<DateTimeOffset?>("ExecutionTime")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("execution_time");
+
+                b.Property<string>("GroupId")
+                    .HasColumnType("text")
+                    .HasColumnName("group_id");
+
+                b.Property<DateTimeOffset?>("KeepUntil")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("keep_until");
+
+                b.Property<string>("MessageType")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("message_type");
+
+                b.Property<int>("OwnerId")
+                    .HasColumnType("integer")
+                    .HasColumnName("owner_id");
+
+                b.Property<string>("ReceivedAt")
+                    .HasColumnType("text")
+                    .HasColumnName("received_at");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("status");
+
+                b.HasKey("Id");
+
+                b.ToTable("wolverine_incoming_envelopes", "auctions-rmq", t =>
+                    {
+                        t.ExcludeFromMigrations();
+                    });
+            });
+
+        modelBuilder.Entity("Wolverine.EntityFrameworkCore.Internals.OutgoingMessage", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<int>("Attempts")
+                    .HasColumnType("integer")
+                    .HasColumnName("attempts");
+
+                b.Property<byte[]>("Body")
+                    .IsRequired()
+                    .HasColumnType("bytea")
+                    .HasColumnName("body");
+
+                b.Property<DateTimeOffset?>("DeliverBy")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("deliver_by");
+
+                b.Property<string>("Destination")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("destination");
+
+                b.Property<string>("MessageType")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("message_type");
+
+                b.Property<int>("OwnerId")
+                    .HasColumnType("integer")
+                    .HasColumnName("owner_id");
+
+                b.HasKey("Id");
+
+                b.ToTable("wolverine_outgoing_envelopes", "auctions-rmq", t =>
+                    {
+                        t.ExcludeFromMigrations();
+                    });
             });
 
         modelBuilder.Entity("AuctionService.Entities.Item", b =>

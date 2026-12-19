@@ -1,6 +1,7 @@
 using AuctionService.Data;
 using AuctionService.Errors;
 using Mapster;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using ServiceContracts;
 using Wolverine;
@@ -18,17 +19,24 @@ if (string.IsNullOrEmpty(connString))
     throw new InvalidOperationException("Connection string not found.");
 }
 
+
 // Add services to the container.
 // Anything like dependency injection, database context, and other services can be added here.
 
 builder.Services.AddControllers();
-builder.Services.AddDbContextWithWolverineIntegration<AuctionDbContext>(options =>
-{
-    options.UseNpgsql(connString);
-});
+builder.Services.AddDbContextWithWolverineIntegration<AuctionDbContext>(options => { options.UseNpgsql(connString); });
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.Authority = builder.Configuration["IdentityServiceUrl"];
+        options.RequireHttpsMetadata = false;
+        options.TokenValidationParameters.ValidateAudience = false;
+        options.TokenValidationParameters.NameClaimType = "username";
+    });
 
 // Configure Wolverine with RabbitMQ
 builder.Host.UseWolverine(options =>
@@ -38,15 +46,15 @@ builder.Host.UseWolverine(options =>
     options.Policies.UseDurableOutboxOnAllSendingEndpoints();
 
     options.UseRabbitMq(rabbit =>
-    {
-        rabbit.HostName = builder.Configuration["RabbitMQ:Host"] ?? "localhost";
-        rabbit.UserName = builder.Configuration["RabbitMQ:Username"] ?? "auctionuser";
-        rabbit.Password = builder.Configuration["RabbitMQ:Password"] ?? "auctionpassword";
-    })
-    .DeclareExchange("auction-created", ex => ex.ExchangeType = ExchangeType.Fanout)
-    .DeclareExchange("auction-updated", ex => ex.ExchangeType = ExchangeType.Fanout)
-    .DeclareExchange("auction-deleted", ex => ex.ExchangeType = ExchangeType.Fanout)
-    .AutoProvision();
+        {
+            rabbit.HostName = builder.Configuration["RabbitMQ:Host"] ?? "localhost";
+            rabbit.UserName = builder.Configuration["RabbitMQ:Username"] ?? "auctionuser";
+            rabbit.Password = builder.Configuration["RabbitMQ:Password"] ?? "auctionpassword";
+        })
+        .DeclareExchange("auction-created", ex => ex.ExchangeType = ExchangeType.Fanout)
+        .DeclareExchange("auction-updated", ex => ex.ExchangeType = ExchangeType.Fanout)
+        .DeclareExchange("auction-deleted", ex => ex.ExchangeType = ExchangeType.Fanout)
+        .AutoProvision();
 
     options.PublishMessage<AuctionCreated>().ToRabbitExchange("auction-created");
     options.PublishMessage<AuctionUpdated>().ToRabbitExchange("auction-updated");
@@ -62,6 +70,7 @@ var app = builder.Build();
 app.UseExceptionHandler();
 
 app.MapControllers();
+
 try
 {
     DbInitializer.InitiallizeDb(app);

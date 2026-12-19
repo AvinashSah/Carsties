@@ -10,7 +10,7 @@ namespace AuctionService.DTOs
         public required string Color { get; set; }
         public int Mileage { get; set; }
         public required string ImageUrl { get; set; }
-        public string Description { get; set; }
+        public string? Description { get; set; }
         public required int ReservePrice { get; set; }
         public DateTime AuctionEnd { get; set; }
 
