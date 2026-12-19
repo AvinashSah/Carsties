@@ -4,7 +4,7 @@ using System.Text;
 
 namespace ServiceContracts
 {
-    internal class AuctionCreated
+    public class AuctionCreated
     {
         public required string Id { get; set; }
         public int ReservePrice { get; set; }

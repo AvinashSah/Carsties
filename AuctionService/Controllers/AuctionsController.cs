@@ -4,13 +4,16 @@ using AuctionService.Entities;
 using Mapster;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using ServiceContracts;
 using System.Linq;
+using Wolverine;
+using Wolverine.EntityFrameworkCore;
 
 namespace AuctionService.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class AuctionsController(AuctionDbContext context) : ControllerBase
+    public class AuctionsController(AuctionDbContext context, IDbContextOutbox<AuctionDbContext> outbox) : ControllerBase
     {
         [HttpGet]
         public async Task<ActionResult<List<AuctionDto>>> GetAuctions()
@@ -38,10 +41,17 @@ namespace AuctionService.Controllers
             auction.Seller = "testuser";
 
             context.Auctions.Add(auction);
-            await context.SaveChangesAsync();
+
+            var newAuction = auction.Adapt<AuctionCreated>();
+
+            //Works as a transaction, if the message fails to send, the auction will not be created in the database
+            //To recover a service bus failure, you can use the outbox to retry sending the message later
+            await outbox.PublishAsync(newAuction);
+            await outbox.SaveChangesAndFlushMessagesAsync();
+
 
             return CreatedAtAction(nameof(GetAuction), new { id = auction.Id },
-                auction.Adapt<AuctionDto>());
+                newAuction);
         }
 
         [HttpPut("{id}")]
@@ -57,9 +67,10 @@ namespace AuctionService.Controllers
             }
             //TODO:Check seller is same as current user
 
-            updateAuctionDto.Adapt(auction.Item);
+            var updatedAuction = updateAuctionDto.Adapt(auction.Item);
 
-            await context.SaveChangesAsync();
+            await outbox.PublishAsync(updatedAuction);
+            await outbox.SaveChangesAndFlushMessagesAsync();
 
             return NoContent();
         }
@@ -76,7 +87,9 @@ namespace AuctionService.Controllers
             //TODO:Check seller is same as current user
 
             context.Auctions.Remove(auction);
-            await context.SaveChangesAsync();
+
+            await outbox.PublishAsync(auction.Adapt<AuctionDeleted>());
+            await outbox.SaveChangesAndFlushMessagesAsync();
 
             return NoContent();
         }

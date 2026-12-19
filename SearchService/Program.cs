@@ -1,8 +1,13 @@
+using Mapster;
 using Meilisearch;
 using SearchService.Endpoints;
 using SearchService.Models;
 using Wolverine;
+using Wolverine.ErrorHandling;
 using Wolverine.RabbitMQ;
+
+//Add Mapster Global COnfig
+TypeAdapterConfig.GlobalSettings.Scan(typeof(Program).Assembly);
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,7 +31,23 @@ builder.Host.UseWolverine(options =>
         rabbit.HostName = builder.Configuration["RabbitMQ:Host"] ?? "localhost";
         rabbit.UserName = builder.Configuration["RabbitMQ:Username"] ?? "auctionuser";
         rabbit.Password = builder.Configuration["RabbitMQ:Password"] ?? "auctionpassword";
-    }).AutoProvision();
+    })
+    .DeclareExchange("auction-created", ex => ex.ExchangeType = ExchangeType.Fanout)
+    .DeclareExchange("auction-updated", ex => ex.ExchangeType = ExchangeType.Fanout)
+    .DeclareExchange("auction-deleted", ex => ex.ExchangeType = ExchangeType.Fanout)
+    .BindExchange("auction-created").ToQueue("search-auction-created")
+    .BindExchange("auction-updated").ToQueue("search-auction-updated")
+    .BindExchange("auction-deleted").ToQueue("search-auction-deleted")
+    .AutoProvision();
+
+    options.ListenToRabbitQueue("search-auction-created");
+    options.ListenToRabbitQueue("search-auction-updated");
+    options.ListenToRabbitQueue("search-auction-deleted");
+
+    ////Handling general exceptions with retry and moving to error queue
+    //options.OnException<Exception>()
+    //.RetryWithCooldown(TimeSpan.FromMilliseconds(500), TimeSpan.FromMilliseconds(500), TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(15))
+    //.Then.MoveToErrorQueue();
 });
 
 var app = builder.Build();
