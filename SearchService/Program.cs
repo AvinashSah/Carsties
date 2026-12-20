@@ -35,19 +35,26 @@ builder.Host.UseWolverine(options =>
     .DeclareExchange("auction-created", ex => ex.ExchangeType = ExchangeType.Fanout)
     .DeclareExchange("auction-updated", ex => ex.ExchangeType = ExchangeType.Fanout)
     .DeclareExchange("auction-deleted", ex => ex.ExchangeType = ExchangeType.Fanout)
+    .DeclareExchange("auction-finished", ex => ex.ExchangeType = ExchangeType.Fanout)
+    .DeclareExchange("bid-placed", ex => ex.ExchangeType = ExchangeType.Fanout)
     .BindExchange("auction-created").ToQueue("search-auction-created")
     .BindExchange("auction-updated").ToQueue("search-auction-updated")
     .BindExchange("auction-deleted").ToQueue("search-auction-deleted")
+    .BindExchange("auction-finished").ToQueue("search-auction-finished")
+    .BindExchange("bid-placed").ToQueue("search-bid-placed")
     .AutoProvision();
 
     options.ListenToRabbitQueue("search-auction-created");
     options.ListenToRabbitQueue("search-auction-updated");
     options.ListenToRabbitQueue("search-auction-deleted");
-
-    ////Handling general exceptions with retry and moving to error queue
-    //options.OnException<Exception>()
-    //.RetryWithCooldown(TimeSpan.FromMilliseconds(500), TimeSpan.FromMilliseconds(500), TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(15))
-    //.Then.MoveToErrorQueue();
+    options.ListenToRabbitQueue("search-auction-finished");
+    options.ListenToRabbitQueue("search-bid-placed");
+    
+    //Handling general exceptions with retry and moving to error queue
+    options.OnException<Exception>()
+        .RetryWithCooldown(TimeSpan.FromMilliseconds(500), TimeSpan.FromMilliseconds(500), TimeSpan.FromSeconds(10),
+            TimeSpan.FromSeconds(15))
+        .Then.MoveToErrorQueue();
 });
 
 var app = builder.Build();

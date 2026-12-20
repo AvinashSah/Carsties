@@ -78,7 +78,7 @@ namespace AuctionService.Data
                     // 4 Mercedes SLK
                     new() {
                         Id = "mercedes-slk",
-                        Status = Status.Unsold,
+                        Status = Status.Finished,
                         ReservePrice = 50000,
                         Seller = "tom",
                         AuctionEnd = DateTime.UtcNow.AddDays(-10),

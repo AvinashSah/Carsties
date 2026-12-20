@@ -54,11 +54,19 @@ builder.Host.UseWolverine(options =>
         .DeclareExchange("auction-created", ex => ex.ExchangeType = ExchangeType.Fanout)
         .DeclareExchange("auction-updated", ex => ex.ExchangeType = ExchangeType.Fanout)
         .DeclareExchange("auction-deleted", ex => ex.ExchangeType = ExchangeType.Fanout)
+        .DeclareExchange("auction-finished", ex => ex.ExchangeType = ExchangeType.Fanout)
+        .DeclareExchange("bid-placed", ex => ex.ExchangeType = ExchangeType.Fanout)
+        .BindExchange("auction-finished").ToQueue("auction-auction-finished")
+        .BindExchange("bid-placed").ToQueue("auction-bid-placed")
         .AutoProvision();
 
     options.PublishMessage<AuctionCreated>().ToRabbitExchange("auction-created");
     options.PublishMessage<AuctionUpdated>().ToRabbitExchange("auction-updated");
     options.PublishMessage<AuctionDeleted>().ToRabbitExchange("auction-deleted");
+
+    options.ListenToRabbitQueue("wolverine-dead-letter-queue");
+    options.ListenToRabbitQueue("auction-auction-finished");
+    options.ListenToRabbitQueue("auction-bid-placed");
 });
 
 var app = builder.Build();
