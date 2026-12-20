@@ -17,6 +17,9 @@
                   <Item>
                     <option name="path" value="GatewayService/appsettings.json" />
                   </Item>
+                  <Item>
+                    <option name="path" value="GatewayService/appsettings.Docker.json" />
+                  </Item>
                 </list>
               </option>
             </SchemaInfo>
