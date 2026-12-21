@@ -32,6 +32,7 @@ public static class Config
             ClientSecrets = { new Secret("NotASecret".Sha256()) },
             AllowedGrantTypes = GrantTypes.Code,
             RedirectUris = { config["ClientAppUrl"] + "/api/auth/callback/duende" },
+            PostLogoutRedirectUris = { config["ClientAppUrl"] + "/" },
             AllowedScopes = { "openid", "profile", "auctionApp" },
             AccessTokenLifetime = 3600 * 24 * 30
         }
