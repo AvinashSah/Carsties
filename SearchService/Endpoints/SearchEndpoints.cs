@@ -28,7 +28,7 @@ namespace SearchService.Endpoints
                 var now = DateTime.UtcNow;
                 var dateFilter = filterBy.ToLower() switch
                 {
-                    "active" => $"auctionEnd > {now:O}",
+                    "live" => $"auctionEnd > {now:O}",
                     "ended" => $"auctionEnd <= {now:O}",
                     "endingsoon" => $"auctionEnd > {now:O} AND auctionEnd <= {now.AddHours(1):O}",
                     _ => null
