@@ -18,7 +18,7 @@ export default function EmptyState(
         showReset = true
     }: Props) {
     const router = useRouter();
-    
+
     return (
         <Card className='h-[50vh] w-1/2 flex flex-col gap-3 justify-center items-center text-center'>
             <CarFront className='h-28 w-28'/>
@@ -27,7 +27,7 @@ export default function EmptyState(
             {
                 showReset && (
                     <Button onClick={() => router.push('/')} className='mt-2'>
-                        Rest Filters
+                        Reset Filters
                     </Button>
                 )
             }

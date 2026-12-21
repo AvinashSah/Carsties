@@ -78,7 +78,7 @@ namespace SearchService.Data
                     FilterableAttributes =
                     [
                         "reservePrice", "seller", "winner", "soldAmount", "currentHighBid", "createdAt", "updatedAt",
-                        "auctionEnd", "status", "make", "model", "color", "year", "mileage"
+                        "auctionEnd", "status", "make", "model", "color", "year", "mileage", "endingSoon"
                     ],
                     SortableAttributes =
                     [
