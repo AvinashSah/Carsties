@@ -17,20 +17,24 @@ namespace SearchService.Endpoints
             List<string> filters = new List<string>();
             if (!string.IsNullOrEmpty(seller))
             {
-                filters.Add($"seller = {seller}");
+                filters.Add($"seller = {Quote(seller)}");
             }
+
             if (!string.IsNullOrEmpty(winner))
             {
-                filters.Add($"winner = {winner}");
+                filters.Add($"winner = {Quote(winner)}");
             }
+
             if (!string.IsNullOrEmpty(filterBy))
             {
                 var now = DateTime.UtcNow;
+                var nowFilter = Quote(now.ToString("O"));
                 var dateFilter = filterBy.ToLower() switch
                 {
-                    "live" => $"auctionEnd > {now:O}",
-                    "ended" => $"auctionEnd <= {now:O}",
-                    "endingsoon" => $"auctionEnd > {now:O} AND auctionEnd <= {now.AddHours(1):O}",
+                    "live" => $"auctionEnd > {nowFilter}",
+                    "finished" or "ended" => $"auctionEnd <= {nowFilter}",
+                    "endingsoon" =>
+                        $"auctionEnd > {nowFilter} AND auctionEnd <= {Quote(now.AddHours(10).ToString("O"))}",
                     _ => null
                 };
                 if (dateFilter != null)
@@ -38,10 +42,11 @@ namespace SearchService.Endpoints
                     filters.Add(dateFilter);
                 }
             }
+
             List<string>? sort = new List<string>();
             if (!string.IsNullOrEmpty(orderBy))
             {
-                sort = orderBy switch
+                sort = orderBy.ToLower() switch
                 {
                     "make" => ["make:asc", "model:asc"],
                     "model" => ["model:asc", "make:asc"],
@@ -59,7 +64,8 @@ namespace SearchService.Endpoints
             query.Sort = sort;
 
 
-            var result = (PaginatedSearchResult<Item>)await client.Index("items").SearchAsync<Item>(searchTerm ?? "", query);
+            var result =
+                (PaginatedSearchResult<Item>)await client.Index("items").SearchAsync<Item>(searchTerm ?? "", query);
 
             return Results.Ok(new
             {
@@ -68,6 +74,10 @@ namespace SearchService.Endpoints
                 totalCount = result.TotalHits
             });
         }
+
+        // Meilisearch needs filter values quoted when they contain spaces or punctuation (e.g. dates)
+        private static string Quote(string value) =>
+            $"\"{value.Replace("\\", "\\\\").Replace("\"", "\\\"")}\"";
 
         public static async Task<IResult> GetItemById(MeilisearchClient client, string id)
         {
@@ -79,6 +89,7 @@ namespace SearchService.Endpoints
                 {
                     return Results.NotFound();
                 }
+
                 return Results.Ok(result);
             }
             catch (MeilisearchApiError ex) when (ex.Code == "document_not_found")

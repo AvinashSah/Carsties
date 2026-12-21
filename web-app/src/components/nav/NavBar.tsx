@@ -1,4 +1,5 @@
-﻿import {CarFront} from "lucide-react";
+﻿import {Suspense} from "react";
+import {CarFront} from "lucide-react";
 import Link from "next/link";
 import SearchInput from "@/components/nav/SearchInput";
 
@@ -9,7 +10,9 @@ export default function NavBar() {
                 <CarFront size={50}/>
                 <div>Auction</div>
             </Link>
-            <SearchInput/>
+            <Suspense fallback={<div className="w-1/2 h-10 rounded-full bg-muted animate-pulse"/>}>
+                <SearchInput/>
+            </Suspense>
             <div>Login</div>
         </header>
     );

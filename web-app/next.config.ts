@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
     images: {
         remotePatterns: [
             {protocol: 'https', hostname: 'cdn.pixabay.com'},
+            {protocol: 'https', hostname: 'thumb.wikimedia.org'},
             {protocol: 'https', hostname: 'loremflicker.com'}
         ]
     },

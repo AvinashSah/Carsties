@@ -8,6 +8,10 @@ namespace SearchService.Data
     {
         private const string IndexUid = "items";
 
+        // Dates in auctions.json are written relative to this moment and shifted to "now" when seeding,
+        // so the live/ended mix stays correct whenever the index is created
+        private static readonly DateTime SeedReferenceDate = new(2026, 12, 21, 0, 0, 0, DateTimeKind.Utc);
+
         // Initialize the database and create the index if it doesn't exist
         public static async Task InitDb(WebApplication app)
         {
@@ -22,14 +26,23 @@ namespace SearchService.Data
                 // Update settings for the existing index
                 var settingsTask = await index.UpdateSettingsAsync(new Settings
                 {
-                    FilterableAttributes = ["reservePrice", "seller", "winner", "soldAmount", "currentHighBid", "createdAt", "updatedAt", "auctionEnd", "status", "make", "model", "color", "year", "mileage"],
-                    SortableAttributes = ["reservePrice", "soldAmount", "currentHighBid", "createdAt", "updatedAt", "auctionEnd", "year", "mileage", "make", "model"],
+                    FilterableAttributes =
+                    [
+                        "reservePrice", "seller", "winner", "soldAmount", "currentHighBid", "createdAt", "updatedAt",
+                        "auctionEnd", "status", "make", "model", "color", "year", "mileage", "endingSoon"
+                    ],
+                    SortableAttributes =
+                    [
+                        "reservePrice", "soldAmount", "currentHighBid", "createdAt", "updatedAt", "auctionEnd", "year",
+                        "mileage", "make", "model"
+                    ],
                     SearchableAttributes = ["make", "model", "color", "description"]
                 });
                 // Wait for the settings update task to complete
                 await client.WaitForTaskAsync(settingsTask.TaskUid);
                 return;
             }
+
             // If the index doesn't exist or has no documents, create it and add documents
             var path = Path.Combine(AppContext.BaseDirectory, "Data", "auctions.json");
             // Check if the JSON file exists
@@ -48,21 +61,35 @@ namespace SearchService.Data
             }
             else
             {
+                var shift = DateTime.UtcNow - SeedReferenceDate;
+                foreach (var item in items)
+                {
+                    item.CreatedAt += shift;
+                    item.UpdatedAt += shift;
+                    item.AuctionEnd += shift;
+                }
+
                 var index = client.Index(IndexUid);
                 var addTask = await index.AddDocumentsAsync(items, primaryKey: "id");
                 await client.WaitForTaskAsync(addTask.TaskUid);
 
                 var settingsTask = await index.UpdateSettingsAsync(new Settings
                 {
-                    FilterableAttributes = ["reservePrice", "seller", "winner", "soldAmount", "currentHighBid", "createdAt", "updatedAt", "auctionEnd", "status", "make", "model", "color", "year", "mileage"],
-                    SortableAttributes = ["reservePrice", "soldAmount", "currentHighBid", "createdAt", "updatedAt", "auctionEnd", "year", "mileage", "make", "model"],
+                    FilterableAttributes =
+                    [
+                        "reservePrice", "seller", "winner", "soldAmount", "currentHighBid", "createdAt", "updatedAt",
+                        "auctionEnd", "status", "make", "model", "color", "year", "mileage"
+                    ],
+                    SortableAttributes =
+                    [
+                        "reservePrice", "soldAmount", "currentHighBid", "createdAt", "updatedAt", "auctionEnd", "year",
+                        "mileage", "make", "model"
+                    ],
                     SearchableAttributes = ["make", "model", "color", "description"]
                 });
                 await client.WaitForTaskAsync(settingsTask.TaskUid);
                 Console.WriteLine($"Index created and documents added successfully {items.Count} items");
             }
-
-
         }
 
         // Check if the index exists and has documents

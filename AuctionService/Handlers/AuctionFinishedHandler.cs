@@ -16,7 +16,7 @@ public class AuctionFinishedHandler
             auction.SoldAmount =message.Amount;
         }
 
-        auction.Status = auction.SoldAmount > auction.ReservePrice ? Status.Finished : Status.ReserveNotMet;
+        auction.Status = auction.SoldAmount > auction.ReservePrice ? AuctionStatus.Finished : AuctionStatus.ReserveNotMet;
         
         await dbContext.SaveChangesAsync();
     }

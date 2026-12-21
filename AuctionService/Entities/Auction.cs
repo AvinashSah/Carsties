@@ -16,15 +16,8 @@ namespace AuctionService.Entities
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
         public DateTime AuctionEnd { get; set; }
-        public Status Status { get; set; }
+        public AuctionStatus Status { get; set; } = AuctionStatus.Live;
         public required Item Item { get; set; }
-    }
-
-    public enum Status
-    {
-        Live,
-        Finished,
-        ReserveNotMet
     }
 
     [Table("Items")]

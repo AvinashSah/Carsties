@@ -20,10 +20,11 @@ export async function getListings(params: ListingSearchParams = {}): Promise<Pag
         pageSize: pageSize?.toString() || String(8),
     });
 
+    query.set('orderBy', orderBy?.toString() || 'endingSoon');
+    query.set('filterBy', filterBy?.toString() || 'live');
+
     if (searchTerm) {
         query.set("searchTerm", searchTerm.toString());
-        query.set('orderBy', orderBy?.toString() || 'endingSoon');
-        query.set('filterBy', filterBy?.toString() || 'live');
     }
 
     const res = await fetch(`${baseUrl}/search?${query}`);

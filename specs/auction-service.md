@@ -85,7 +85,7 @@ Auth is JWT Bearer, validated against IdentityService (`Authority` = IdentitySer
 | CreatedAt       | DateTime                       | DateTime.UtcNow      |
 | UpdatedAt       | DateTime                       | DateTime.UtcNow      |
 | AuctionEnd      | DateTime                       |                      |
-| Status          | Status                          | Status.Live (default enum value) |
+| Status          | AuctionStatus                   | AuctionStatus.Live   |
 | Item            | Item                            |                      |
 
 **Item.cs**
@@ -102,7 +102,7 @@ Auth is JWT Bearer, validated against IdentityService (`Authority` = IdentitySer
 | ImageUrl      | string                              |               |
 | Auction       | Auction? (related to **Auction**)   |               |
 
-**Status.cs (enum)**
+**AuctionStatus.cs (enum)**
 
 |Live|
 |---|

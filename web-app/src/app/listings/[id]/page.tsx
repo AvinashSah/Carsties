@@ -1,12 +1,21 @@
-﻿import {getListingDetails} from "@/features/listings/actions";
+﻿import {Suspense} from "react";
+import {getListingDetails} from "@/features/listings/actions";
 import NotFound from "next/dist/client/components/builtin/not-found";
 import CountdownTimer from "@/features/listings/CountdownTimer";
 import CardImage from "@/features/listings/CardImage";
 import {Card, CardDescription, CardHeader, CardTitle} from "@/components/ui/card";
 import MetaCard from "@/features/listings/details/MetaCard";
 
-export default async function ListingDetailedPage(props: PageProps<"/listings/[id]">) {
-    const {id} = await props.params;
+export default function ListingDetailedPage({params}: PageProps<"/listings/[id]">) {
+    return (
+        <Suspense fallback={<p className='text-muted-foreground'>Loading auction...</p>}>
+            <ListingDetails params={params}/>
+        </Suspense>
+    );
+}
+
+async function ListingDetails({params}: Pick<PageProps<"/listings/[id]">, 'params'>) {
+    const {id} = await params;
     const auction = await getListingDetails(id);
 
     if (!auction) return NotFound();

@@ -33,7 +33,7 @@ export function AppPagination({page, pageSize, totalCount}: Props) {
         }
         const params = new URLSearchParams(searchParams.toString());
         params.set('pageNumber', pageNumber.toString());
-        router.push(`${pathName}?/${params.toString()}`);
+        router.push(`${pathName}?${params.toString()}`);
     }
 
     const setPageSize = (newPageSize: number) => {
@@ -41,7 +41,7 @@ export function AppPagination({page, pageSize, totalCount}: Props) {
         const params = new URLSearchParams(searchParams.toString());
         params.set('pageNumber', '1');
         params.set('pageSize', newPageSize.toString())
-        router.push(`${pathName}?/${params.toString()}`);
+        router.push(`${pathName}?${params.toString()}`);
     }
 
     const pageNumbers: (number | 'ellipsis')[] = [];

@@ -17,7 +17,8 @@ public class AuctionFinishedHandler
             auction.SoldAmount = message.Amount;
         }
 
-        auction.Status = "Finished";
+        // Same rule and names as AuctionService (AuctionStatus), so both services report the same status
+        auction.Status = auction.SoldAmount > auction.ReservePrice ? "Finished" : "ReserveNotMet";
 
         await client.Index("items").UpdateDocumentsAsync([auction]);
     }

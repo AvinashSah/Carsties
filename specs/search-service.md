@@ -28,7 +28,7 @@ None — SearchService has no authenticated write endpoints; it only builds its 
 
 ## Queries handled
 
-- **Search** - Full-text search (`make`/`model`/`description`) with optional `seller`/`winner` filters, a `filterBy` date filter (`live`/`finished`/`endingSoon` — ending within 6 hours), an `orderBy` sort (`make`, `new`, `endingSoon`), and pagination (`pageNumber`, `pageSize`, capped at 50). Returns `{ results, pageCount, totalCount }`
+- **Search** - Full-text search (`make`/`model`/`description`) with optional `seller`/`winner` filters, a `filterBy` date filter (`live`/`finished`/`endingSoon` — ending within 10 hours), an `orderBy` sort (`make`, `new`, `endingSoon`), and pagination (`pageNumber`, `pageSize`, capped at 50). Returns `{ results, pageCount, totalCount }`
 - **GetById** - Gets a single indexed item by ID. Returns 404 if not found
 
 ## Events emitted
@@ -40,7 +40,7 @@ None.
 - **AuctionService.AuctionCreated** - Adds the auction as a document to the `items` index. Includes a deliberate test hook: `Make == "fail-once"` throws once per auction ID, `Make == "fail-always"` always throws — both as `TransientSearchException`, which Wolverine retries (2x, 500ms/500ms/1s cooldown) before routing to the error queue, demonstrating the retry/dead-letter policy
 - **AuctionService.AuctionUpdated** - Updates the document's make/model/description/year/color/mileage
 - **AuctionService.AuctionDeleted** - Removes the document from the index
-- **AuctionService.AuctionFinished** - Sets `Winner`/`SoldAmount` (if `ItemSold`) and `Status = "Finished"` on the document
+- **AuctionService.AuctionFinished** - Sets `Winner`/`SoldAmount` (if `ItemSold`) and moves `Status` to `Finished` or `ReserveNotMet` using the same rule as AuctionService
 - **BidService.BidPlaced** - Updates `CurrentHighBid` on the document if the bid is `Accepted`/`AcceptedBelowReserve` and higher than the current value
 
 ## Startup catch-up sync
