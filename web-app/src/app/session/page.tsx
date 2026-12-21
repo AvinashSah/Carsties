@@ -1,9 +1,10 @@
 ﻿import {getCurrentUser} from "@/lib/auth";
 import {Card, CardContent, CardFooter, CardHeader} from "@/components/ui/card";
 import {Button} from "@/components/ui/button";
+import AuthTestButton from "./AuthTestButton";
 
 export default async function Page() {
-    const user=await getCurrentUser();
+    const user = await getCurrentUser();
     return (
         <Card>
             <CardHeader className='text-2xl font-semibold border-b'>
@@ -11,7 +12,7 @@ export default async function Page() {
             </CardHeader>
             <CardContent className='min-h-40 p-4'>
                 {
-                    user?(<pre>{JSON.stringify(user,null,2)}</pre>):
+                    user ? (<pre>{JSON.stringify(user, null, 2)}</pre>) :
                         (<div>User nor signed in</div>)
                 }
             </CardContent>
@@ -20,10 +21,10 @@ export default async function Page() {
                     Test API Call
                 </h2>
                 <div className='mt-3'>
-                    <Button>Test Auth</Button>
+                    <AuthTestButton/>
                 </div>
             </CardFooter>
         </Card>
-        
+
     );
 }

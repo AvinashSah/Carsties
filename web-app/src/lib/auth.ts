@@ -17,7 +17,8 @@ export const auth = betterAuth({
                     mapProfileToUser: (profile) => ({
                         username:
                             typeof profile.username === "string" ? profile.username : undefined,
-                    })
+                    }),
+                    prompt: 'login'
                 }
             ]
         }),

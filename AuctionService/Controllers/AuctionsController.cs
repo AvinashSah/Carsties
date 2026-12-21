@@ -113,12 +113,12 @@ namespace AuctionService.Controllers
             return NoContent();
         }
 
-        // [Authorize]
-        // [HttpPost]
-        // public ActionResult<string> AuthTest()
-        // {
-        //     var name = User.Identity?.Name;
-        //     return Ok($"{name} has been authenticated");
-        // }
+        [Authorize]
+        [HttpPost("test")]
+        public ActionResult<string> AuthTest()
+        {
+            var name = User.Identity?.Name;
+            return Ok($"{name} has been authenticated");
+        }
     }
 }
