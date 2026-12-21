@@ -1,0 +1,41 @@
+﻿import {betterAuth} from "better-auth";
+import {genericOAuth, username} from "better-auth/plugins";
+import {headers} from "next/headers";
+
+export const auth = betterAuth({
+
+    plugins: [
+        genericOAuth({
+            config: [
+                {
+                    providerId: "duende",
+                    clientId: "nextApp",
+                    clientSecret: "NotASecret",
+                    discoveryUrl: "http://localhost:5001/.well-known/openid-configuration",
+                    scopes: ["openid", "profile", "auctionApp"],
+                    pkce: true,
+                    mapProfileToUser: (profile) => ({
+                        username:
+                            typeof profile.username === "string" ? profile.username : undefined,
+                    })
+                }
+            ]
+        }),
+        username()
+    ]
+});
+
+export async function getCurrentUser() {
+    try {
+        const session = await auth.api.getSession({
+            headers: await headers()
+        });
+
+        if (!session) return null;
+
+        return session.user;
+    } catch (err) {
+        console.log(err);
+        return null;
+    }
+}

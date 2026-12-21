@@ -20,6 +20,9 @@
                   <Item>
                     <option name="path" value="GatewayService/appsettings.Docker.json" />
                   </Item>
+                  <Item>
+                    <option name="path" value="SearchService/appsettings.json" />
+                  </Item>
                 </list>
               </option>
             </SchemaInfo>
