@@ -5,6 +5,7 @@ import SearchInput from "@/components/nav/SearchInput";
 import LoginButton from "@/components/nav/LoginButton";
 import {getCurrentUser} from "@/lib/auth";
 import {UserMenu} from "@/components/nav/UserMenu";
+import {buttonVariants} from "@/components/ui/button";
 
 export default async function NavBar() {
     const user = await getCurrentUser();
@@ -21,7 +22,13 @@ export default async function NavBar() {
             </Suspense>
             {user ? (<UserMenu user={user}/>
             ) : (
-                <LoginButton/>
+                <div className='flex items-center gap-2'>
+                    <LoginButton/>
+                    <Link className={buttonVariants({variant: 'default', size: 'lg'})}
+                          href={`${process.env.NEXT_PUBLIC_ID_URL}/Account/Register`}>
+                        Register
+                    </Link>
+                </div>
             )}
 
         </header>
