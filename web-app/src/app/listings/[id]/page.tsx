@@ -5,6 +5,9 @@ import CountdownTimer from "@/features/listings/CountdownTimer";
 import CardImage from "@/features/listings/CardImage";
 import {Card, CardDescription, CardHeader, CardTitle} from "@/components/ui/card";
 import MetaCard from "@/features/listings/details/MetaCard";
+import {getCurrentUser} from "@/lib/auth";
+import Link from "next/link";
+import {Button, buttonVariants} from "@/components/ui/button";
 
 export default function ListingDetailedPage({params}: PageProps<"/listings/[id]">) {
     return (
@@ -17,15 +20,29 @@ export default function ListingDetailedPage({params}: PageProps<"/listings/[id]"
 async function ListingDetails({params}: Pick<PageProps<"/listings/[id]">, 'params'>) {
     const {id} = await params;
     const auction = await getListingDetails(id);
-
+    const user = await getCurrentUser();
     if (!auction) return NotFound();
 
     return (
         <div className='flex flex-col'>
             <div className='flex justify-between'>
-                <h3 className='text-2xl font-semibold'>
-                    {auction.make} {auction.model}
-                </h3>
+                <div className='flex items-center gap-3'>
+                    <h3 className='text-2xl font-semibold'>
+                        {auction.make} {auction.model}
+                    </h3>
+                    {user?.username === auction.seller && (
+                        <>
+                            <Link href={`/listings/${auction.id}/edit`}
+                                  className={buttonVariants({
+                                      variant: 'outline',
+                                  })}
+                            >
+                                Edit Listing
+                            </Link>
+                            <Button variant='destructive'>Delete</Button>
+                        </>
+                    )}
+                </div>
                 <div className='flex items-center gap-3'>
                     <span className='text-muted-foreground uppercase'>
                         Time remaining

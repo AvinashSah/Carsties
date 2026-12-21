@@ -1,7 +1,7 @@
 ﻿"use client"
 
 import {
-    CarFrontIcon,
+    CarFrontIcon, ChevronDown,
     CreditCardIcon,
     LogOutIcon,
     SettingsIcon, TrophyIcon,
@@ -62,7 +62,7 @@ export function UserMenu({user}: Props) {
 
     return (
         <DropdownMenu>
-            <DropdownMenuTrigger render={<Button variant="outline">{user.name}</Button>}/>
+            <DropdownMenuTrigger render={<Button variant="outline">{user.name} <ChevronDown/> </Button>}/>
             <DropdownMenuContent>
                 <DropdownMenuItem onClick={() => setParams('seller', user.username)}>
                     <UserIcon/>
@@ -73,8 +73,11 @@ export function UserMenu({user}: Props) {
                     Auctions Won
                 </DropdownMenuItem>
                 <DropdownMenuItem>
-                    <CarFrontIcon/>
-                    Sell my Car
+                    <Link href='/listings/create' className='flex gap-2 items-center'>
+                        <CarFrontIcon/>
+                        Sell my Car
+                    </Link>
+
                 </DropdownMenuItem>
                 <DropdownMenuItem>
                     <Link href="/session" className='flex gap-2 items-center'>

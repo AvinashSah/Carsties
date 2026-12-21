@@ -7,10 +7,7 @@ import {getCurrentUser} from "@/lib/auth";
 import {UserMenu} from "@/components/nav/UserMenu";
 import {buttonVariants} from "@/components/ui/button";
 
-export default async function NavBar() {
-    const user = await getCurrentUser();
-
-
+export default function NavBar() {
     return (
         <header className={'sticky top-0 z-50 p-3 bg-background items-center shadow-lg flex justify-between'}>
             <Link href='/' className='flex items-center gap-2 text-3xl font-semibold text-red-500'>
@@ -20,6 +17,19 @@ export default async function NavBar() {
             <Suspense fallback={<div className="w-1/2 h-10 rounded-full bg-muted animate-pulse"/>}>
                 <SearchInput/>
             </Suspense>
+            {/* reading the session needs request headers, so it streams in after the static header */}
+            <Suspense fallback={<div className="w-40 h-10 rounded-md bg-muted animate-pulse"/>}>
+                <UserSection/>
+            </Suspense>
+        </header>
+    );
+}
+
+async function UserSection() {
+    const user = await getCurrentUser();
+
+    return (
+        <>
             {user ? (<UserMenu user={user}/>
             ) : (
                 <div className='flex items-center gap-2'>
@@ -30,7 +40,6 @@ export default async function NavBar() {
                     </Link>
                 </div>
             )}
-
-        </header>
+        </>
     );
 }

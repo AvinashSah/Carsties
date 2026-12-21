@@ -1,4 +1,9 @@
-﻿import {Auction, PagedResult} from "@/lib/types";
+﻿'use server'
+
+import {Auction, PagedResult} from "@/lib/types";
+import {FieldValues} from "react-hook-form";
+import {auth} from "@/lib/auth";
+import {headers} from "next/headers";
 
 
 export type ListingSearchParams = {
@@ -43,5 +48,26 @@ export async function getListingDetails(id: string): Promise<Auction> {
 
     if (!res.ok) throw new Error('Failed to fetch data');
 
+    return res.json();
+}
+
+export async function createListing(values: FieldValues) {
+    const {accessToken} = await auth.api.getAccessToken({
+        body: {useAccountCookie: true},
+        headers: await headers()
+    });
+
+    if (!accessToken) throw new Error('unauthorized');
+
+    const res = await fetch(`${baseUrl}/auctions`, {
+        method: 'POST',
+        body: JSON.stringify(values),
+        headers: {
+            'content-type': 'application/json',
+            Authorization: `Bearer ${accessToken}`
+        }
+    });
+
+    if (!res.ok) throw new Error('Failed to create the auction');
     return res.json();
 }
