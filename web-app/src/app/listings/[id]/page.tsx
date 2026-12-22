@@ -1,6 +1,6 @@
 ﻿import {Suspense} from "react";
 import {getListingDetails} from "@/features/listings/actions";
-import NotFound from "next/dist/client/components/builtin/not-found";
+import {notFound} from "next/navigation";
 import CountdownTimer from "@/features/listings/CountdownTimer";
 import CardImage from "@/features/listings/CardImage";
 import {Card, CardDescription, CardHeader, CardTitle} from "@/components/ui/card";
@@ -19,9 +19,16 @@ export default function ListingDetailedPage({params}: PageProps<"/listings/[id]"
 
 async function ListingDetails({params}: Pick<PageProps<"/listings/[id]">, 'params'>) {
     const {id} = await params;
-    const auction = await getListingDetails(id);
     const user = await getCurrentUser();
-    if (!auction) return NotFound();
+    const result = await getListingDetails(id);
+
+
+    if (!result.ok) {
+        if (result.status === 404) notFound();
+        throw new Error(result.error);
+    }
+
+    const {data: auction} = result;
 
     return (
         <div className='flex flex-col'>

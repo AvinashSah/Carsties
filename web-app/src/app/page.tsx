@@ -8,9 +8,6 @@ import Filters from "@/features/listings/Filters";
 export default function Home({searchParams}: PageProps<"/">) {
     return (
         <div className='flex flex-col flex-1'>
-            {/*<Suspense fallback={<div className='h-16 mb-4 -mt-4'/>}>*/}
-            {/*    <Filters/>*/}
-            {/*</Suspense>*/}
             <Suspense fallback={<p className='text-muted-foreground'>Loading auctions...</p>}>
                 <ListingResults searchParams={searchParams}/>
             </Suspense>
@@ -20,24 +17,27 @@ export default function Home({searchParams}: PageProps<"/">) {
 
 async function ListingResults({searchParams}: Pick<PageProps<"/">, 'searchParams'>) {
     const params = await searchParams;
-    const data = await getListings(params);
+    const result = await getListings(params);
+    
+    
+    if (!result.ok) throw new Error(result.error);
 
 
     return (
         <div className='flex flex-col flex-1'>
             <Filters/>
             {
-                data.totalCount === 0 ? (
+                result.data.totalCount === 0 ? (
                     <div className='flex flex-1 justify-center items-center'>
                         <EmptyState/>
                     </div>
                 ) : (
                     <>
-                        <Listings auctions={data.results}/>
+                        <Listings auctions={result.data.results}/>
                         <AppPagination
                             page={Number(params["pageNumber"]) || 1}
                             pageSize={Number(params["pageSize"]) || 8}
-                            totalCount={data.totalCount}
+                            totalCount={result.data.totalCount}
                         />
                     </>
                 )

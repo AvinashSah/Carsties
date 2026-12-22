@@ -1,5 +1,4 @@
 ﻿import AuctionCard from "@/features/listings/AuctionCard";
-import {getListings} from "@/features/listings/actions";
 import {Auction} from "@/lib/types";
 
 type Props = {

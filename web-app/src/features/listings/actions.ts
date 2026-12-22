@@ -1,24 +1,14 @@
 ﻿'use server'
 
-import {Auction, PagedResult} from "@/lib/types";
+import {Auction, ListingSearchParams, PagedResult} from "@/lib/types";
 import {FieldValues} from "react-hook-form";
 import {auth} from "@/lib/auth";
 import {headers} from "next/headers";
-
-
-export type ListingSearchParams = {
-    pageNumber?: string | string[];
-    pageSize?: string | string[];
-    searchTerm?: string | string[];
-    orderBy?: string | string[];
-    filterBy?: string | string[];
-    seller?: string;
-    winner?: string;
-}
+import {fetchWrapper} from "@/lib/fetch-wrapper";
 
 const baseUrl = process.env.BASE_API_URL || 'http://localhost:6001';
 
-export async function getListings(params: ListingSearchParams = {}): Promise<PagedResult<Auction>> {
+export async function getListings(params: ListingSearchParams = {}) {
 
     const {pageNumber, pageSize, searchTerm, orderBy, filterBy, seller, winner} = params;
 
@@ -37,37 +27,17 @@ export async function getListings(params: ListingSearchParams = {}): Promise<Pag
         query.set("searchTerm", searchTerm.toString());
     }
 
-    const res = await fetch(`${baseUrl}/search?${query}`);
-    if (!res.ok) throw new Error('Failed to fetch data');
-    return res.json();
+    return fetchWrapper<PagedResult<Auction>>(`/search?${query}`);
 }
 
 
-export async function getListingDetails(id: string): Promise<Auction> {
-    const res = await fetch(`${baseUrl}/auctions/${id}`);
-
-    if (!res.ok) throw new Error('Failed to fetch data');
-
-    return res.json();
+export async function getListingDetails(id: string) {
+    return fetchWrapper<Auction>(`/auctions/${id}`);
 }
 
 export async function createListing(values: FieldValues) {
-    const {accessToken} = await auth.api.getAccessToken({
-        body: {useAccountCookie: true},
-        headers: await headers()
-    });
-
-    if (!accessToken) throw new Error('unauthorized');
-
-    const res = await fetch(`${baseUrl}/auctions`, {
+    return fetchWrapper<Auction>('/auctions', {
         method: 'POST',
         body: JSON.stringify(values),
-        headers: {
-            'content-type': 'application/json',
-            Authorization: `Bearer ${accessToken}`
-        }
-    });
-
-    if (!res.ok) throw new Error('Failed to create the auction');
-    return res.json();
+    })
 }

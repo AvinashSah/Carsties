@@ -23,3 +23,14 @@ export type Auction = {
     mileage: number
     imageUrl: string
 }
+
+
+export type ListingSearchParams = {
+    pageNumber?: string | string[];
+    pageSize?: string | string[];
+    searchTerm?: string | string[];
+    orderBy?: string | string[];
+    filterBy?: string | string[];
+    seller?: string;
+    winner?: string;
+}
