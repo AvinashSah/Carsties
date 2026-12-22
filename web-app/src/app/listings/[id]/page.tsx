@@ -8,6 +8,7 @@ import MetaCard from "@/features/listings/details/MetaCard";
 import {getCurrentUser} from "@/lib/auth";
 import Link from "next/link";
 import {Button, buttonVariants} from "@/components/ui/button";
+import DeleteButton from "@/features/listings/details/DeleteButton";
 
 export default function ListingDetailedPage({params}: PageProps<"/listings/[id]">) {
     return (
@@ -46,7 +47,7 @@ async function ListingDetails({params}: Pick<PageProps<"/listings/[id]">, 'param
                             >
                                 Edit Listing
                             </Link>
-                            <Button variant='destructive'>Delete</Button>
+                            <DeleteButton auction={auction}/>
                         </>
                     )}
                 </div>
