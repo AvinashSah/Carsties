@@ -132,8 +132,8 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
-  notify-svc:
-    image: avi/notify-svc:latest
+  notification-svc:
+    image: avi/notification-svc:latest
     build:
       context: .
       dockerfile: NotificationService/Dockerfile

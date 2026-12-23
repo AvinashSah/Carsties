@@ -2,31 +2,51 @@
 
 import BidItem from "@/features/listings/details/BidItem";
 import {Bid} from "@/lib/types";
-import {useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import {AnimatePresence, motion} from "motion/react";
+import {useSignalR} from "@/contexts/SignalRContext";
 
 type Props = {
-    bids: Bid[];
+    initialBids: Bid[];
+    auctionId: string;
 }
 
-export default function BidHistory({bids}: Props) {
+export default function BidHistory({initialBids, auctionId}: Props) {
+    const connection = useSignalR();
     const [newBidId, setNewBidId] = useState<string | null>(null);
-    const [prevBids, setPrevBids] = useState(bids);
+    const [bids, setBids] = useState(initialBids);
+    const bidsRef = useRef(bids);
 
-    if (bids != prevBids) {
-        const knownIds = new Set(prevBids.map((bid) => bid.id));
-        const newBid = bids.find(bid => !knownIds.has(bid.id));
-
-        if (newBid && prevBids.length > 0) {
-            setNewBidId(newBid.id);
+    useEffect(() => {
+        if (!connection) return;
+        const handleBidPlaced = (bid: Bid) => {
+            if (bid.auctionId !== auctionId) return;
+            if (bidsRef.current.some(b => b.id === bid.id)) return;
+            setBids(prev => [bid, ...prev]);
+            setNewBidId(bid.id);
         }
-        setPrevBids(bids);
-    }
+        connection.on('BidPlaced', handleBidPlaced);
+        
+        return()=>{
+            connection.off('BidPlaced', handleBidPlaced);
+        }
+    }, [connection, auctionId]);
+
+
+    // if (initialBids != prevBids) {
+    //     const knownIds = new Set(prevBids.map((bid) => bid.id));
+    //     const newBid = initialBids.find(bid => !knownIds.has(bid.id));
+    //
+    //     if (newBid && prevBids.length > 0) {
+    //         setNewBidId(newBid.id);
+    //     }
+    //     setPrevBids(initialBids);
+    // }
     return (
         <div className='overflow-y-auto space-y-4 max-h-[40vh] scrollbar-none'>
-            {bids.length===0?(
+            {bids.length === 0 ? (
                 <p>No Bids yet</p>
-            ):(
+            ) : (
                 <AnimatePresence initial={false}>
                     {bids.map(bid => {
                         const isNew = bid.id === newBidId;
