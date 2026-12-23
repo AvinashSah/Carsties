@@ -1,12 +1,12 @@
 ﻿'use server'
 
-import {Auction, ListingSearchParams, PagedResult} from "@/lib/types";
+import {Auction, Bid, ListingSearchParams, PagedResult} from "@/lib/types";
 import {FieldValues} from "react-hook-form";
 import {auth} from "@/lib/auth";
 import {headers} from "next/headers";
-import {fetchWrapper} from "@/lib/fetch-wrapper";
-
-const baseUrl = process.env.BASE_API_URL || 'http://localhost:6001';
+import {FetchResult, fetchWrapper} from "@/lib/fetch-wrapper";
+import {toBidStatusName} from "@/lib/utils";
+import {revalidatePath} from "next/cache";
 
 export async function getListings(params: ListingSearchParams = {}) {
 
@@ -36,7 +36,7 @@ export async function getListingDetails(id: string) {
 }
 
 export async function createListing(values: FieldValues) {
-    return fetchWrapper<Auction>('/auctions', {
+    return fetchWrapper<Auction>(`/auctions`, {
         method: 'POST',
         body: JSON.stringify(values),
     })
@@ -53,4 +53,27 @@ export async function deleteListing(id: string) {
     return fetchWrapper<void>(`/auctions/${id}`, {
         method: 'DELETE',
     })
+}
+
+export async function getBidsForListing(id: string): Promise<FetchResult<Bid[]>> {
+    const result = await fetchWrapper<Bid[]>(`/bids/${id}`, {
+        method: 'GET',
+    });
+    if (!result.ok) return result;
+
+    const bids = result.data.map(bid => ({
+        ...bid,
+        bidStatus: toBidStatusName(bid.bidStatus)
+    }));
+
+    return {ok: true, data: bids};
+}
+
+export async function placeBidForAuction(id: string, amount: number) {
+    const result = await fetchWrapper<Bid>(`/bids?auctionId=${id}&amount=${amount}`, {
+        method: 'POST',
+        body: JSON.stringify({})
+    });
+    revalidatePath(`/listings/${id}`);
+    return result;
 }

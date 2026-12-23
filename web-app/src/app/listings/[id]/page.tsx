@@ -1,14 +1,14 @@
 ﻿import {Suspense} from "react";
-import {getListingDetails} from "@/features/listings/actions";
+import {getBidsForListing, getListingDetails} from "@/features/listings/actions";
 import {notFound} from "next/navigation";
 import CountdownTimer from "@/features/listings/CountdownTimer";
 import CardImage from "@/features/listings/CardImage";
-import {Card, CardDescription, CardHeader, CardTitle} from "@/components/ui/card";
 import MetaCard from "@/features/listings/details/MetaCard";
 import {getCurrentUser} from "@/lib/auth";
 import Link from "next/link";
-import {Button, buttonVariants} from "@/components/ui/button";
+import {buttonVariants} from "@/components/ui/button";
 import DeleteButton from "@/features/listings/details/DeleteButton";
+import BidPanel from "@/features/listings/details/BidPanel";
 
 export default function ListingDetailedPage({params}: PageProps<"/listings/[id]">) {
     return (
@@ -22,6 +22,7 @@ async function ListingDetails({params}: Pick<PageProps<"/listings/[id]">, 'param
     const {id} = await params;
     const user = await getCurrentUser();
     const result = await getListingDetails(id);
+    const bidResult = await getBidsForListing(id);
 
 
     if (!result.ok) {
@@ -29,7 +30,10 @@ async function ListingDetails({params}: Pick<PageProps<"/listings/[id]">, 'param
         throw new Error(result.error);
     }
 
+    if (!bidResult.ok) throw new Error(bidResult.error);
+
     const {data: auction} = result;
+    const {data: bids} = bidResult;
 
     return (
         <div className='flex flex-col'>
@@ -72,12 +76,7 @@ async function ListingDetails({params}: Pick<PageProps<"/listings/[id]">, 'param
                     </div>
                 </div>
                 <div className='flex flex-col w-1/2'>
-                    <Card className='max-h-[80vh]'>
-                        <CardHeader>
-                            <CardTitle>Bid panel</CardTitle>
-                            <CardDescription>Coming Soon ...</CardDescription>
-                        </CardHeader>
-                    </Card>
+                    <BidPanel bids={bids} auction={auction}/>
                 </div>
             </div>
         </div>
