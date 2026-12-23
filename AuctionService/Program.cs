@@ -1,5 +1,6 @@
 using AuctionService.Data;
 using AuctionService.Errors;
+using AuctionService.Services;
 using Mapster;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -24,6 +25,7 @@ if (string.IsNullOrEmpty(connString))
 // Anything like dependency injection, database context, and other services can be added here.
 
 builder.Services.AddControllers();
+builder.Services.AddGrpc();
 builder.Services.AddDbContextWithWolverineIntegration<AuctionDbContext>(options => { options.UseNpgsql(connString); });
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
@@ -78,6 +80,7 @@ var app = builder.Build();
 app.UseExceptionHandler();
 
 app.MapControllers();
+app.MapGrpcService<AuctionGrpcServer>();
 
 try
 {

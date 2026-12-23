@@ -9,7 +9,8 @@ public class BidPlacedHandler
     {
         var auction = await dbContext.Auctions.FindAsync(message.AuctionId) ?? throw new Exception("Auction not found");
 
-        if (message.BidStatus.Contains("Accepted") && message.Amount > (auction.CurrentHighBid ?? 0))
+        if ((auction.CurrentHighBid == null && message.BidStatus.Contains("Accepted")) ||
+            (message.BidStatus.Contains("Accepted") && message.Amount > auction.CurrentHighBid))
         {
             auction.CurrentHighBid = message.Amount;
             await dbContext.SaveChangesAsync();
