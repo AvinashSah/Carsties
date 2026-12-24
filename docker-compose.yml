@@ -148,6 +148,20 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+  web-app:
+    image: avi/web-app:latest
+    build:
+      context: ./web-app
+      dockerfile: Dockerfile
+    volumes:
+      - /var/lib/web/date
+    ports:
+      - "3000:3000"
+    environment:
+      - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET:?set it in the .env file next to docker-compose.yml}
+      - BETTER_AUTH_URL=http://localhost:3000
+      - BASE_API_URL=http://gateway-svc
+      - ID_URL_INTERNAL=http://identity-svc
 volumes:
   postgres_data:
   meilisearch_data:

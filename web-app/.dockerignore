@@ -1,0 +1,7 @@
+# .env holds local secrets; .env.production (public URLs only) is needed by the build
+.env
+.env.local
+.env.*.local
+node_modules
+.next
+.git

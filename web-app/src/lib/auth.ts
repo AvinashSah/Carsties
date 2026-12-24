@@ -18,7 +18,12 @@ export const auth = betterAuth({
                     providerId: "duende",
                     clientId: "nextApp",
                     clientSecret: "NotASecret",
-                    discoveryUrl: "http://localhost:5001/.well-known/openid-configuration",
+                    discoveryUrl: process.env.ID_URL_INTERNAL + '/.well-known/openid-configuration',
+                    authorizationUrl: process.env.NEXT_PUBLIC_ID_URL + "/connect/authorize",
+                    tokenUrl: process.env.ID_URL_INTERNAL + "/connect/token",
+                    userInfoUrl: process.env.ID_URL_INTERNAL + "/connect/userinfo",
+                    // opened by the browser, so it must be the public URL, not the docker-internal one from discovery
+                    endSessionEndpoint: process.env.NEXT_PUBLIC_ID_URL + "/connect/endsession",
                     scopes: ["openid", "profile", "auctionApp"],
                     pkce: true,
                     mapProfileToUser: (profile) => ({
@@ -34,9 +39,12 @@ export const auth = betterAuth({
 });
 
 export async function getCurrentUser() {
+    // Outside the try: Next.js interrupts headers() during prerendering, and that must not be caught
+    const requestHeaders = await headers();
+
     try {
         const session = await auth.api.getSession({
-            headers: await headers()
+            headers: requestHeaders
         });
 
         if (!session) return null;

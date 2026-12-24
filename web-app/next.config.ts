@@ -4,6 +4,7 @@ import protocol = ts.server.protocol;
 import {hostname} from "node:os";
 
 const nextConfig: NextConfig = {
+    output: 'standalone',
     /* config options here */
     logging: {
         fetches: {

@@ -20,7 +20,7 @@ export default async function BidItem({bid}: Props) {
                 <div className='flex items-center gap-1 capitalize text-lg'>
                     <User className='h-5 w-5'/>
                     {bid.bidder}
-                    <p className='text-sm text-muted-foreground'>
+                    <p suppressHydrationWarning className='text-sm text-muted-foreground'>
                         {formatDateTime(bid.bidTime)}
                     </p>
                 </div>

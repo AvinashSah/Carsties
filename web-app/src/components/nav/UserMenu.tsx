@@ -2,7 +2,6 @@
 
 import {
     CarFrontIcon, ChevronDown,
-    CreditCardIcon,
     LogOutIcon,
     SettingsIcon, TrophyIcon,
     UserIcon,
@@ -16,7 +15,6 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import {User} from "better-auth";
 import Link from "next/link";
 import {usePathname, useRouter, useSearchParams} from "next/navigation";
 import {authClient} from "@/lib/auth-client";

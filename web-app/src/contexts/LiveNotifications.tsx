@@ -2,7 +2,7 @@
 
 import {useSignalR} from "@/contexts/SignalRContext";
 import {useEffect} from "react";
-import {Auction, Bid} from "@/lib/types";
+import {Auction} from "@/lib/types";
 import {toast} from "@/components/ui/toast";
 import {getListingDetails} from "@/features/listings/actions";
 import {inrFormatter} from "@/lib/utils";
@@ -34,12 +34,11 @@ function AuctionToastContent(values: AuctionToastValues) {
                 height={64}
                 width={64}
                 className='h-12 w-12 rounded object-cover shrink-0'
-            >
-                <span className='flex flex-col justify-center gap-1 py-2'>
-                    <span className='text-sm font-medium'>{title}</span>
-                    <span className='text-sm text-muted-foreground'>{description}</span>
-                </span>
-            </Image>
+            />
+            <span className='flex flex-col justify-center gap-1 py-2'>
+                <span className='text-sm font-medium'>{title}</span>
+                <span className='text-sm text-muted-foreground'>{description}</span>
+            </span>
         </Link>
     )
 }

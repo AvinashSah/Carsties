@@ -1,7 +1,6 @@
 ﻿import {Suspense} from "react";
 import {getCurrentUser} from "@/lib/auth";
 import {Card, CardContent, CardFooter, CardHeader} from "@/components/ui/card";
-import {Button} from "@/components/ui/button";
 import AuthTestButton from "./AuthTestButton";
 
 export default function Page() {

@@ -2,8 +2,6 @@
 
 import {Auction, Bid, ListingSearchParams, PagedResult} from "@/lib/types";
 import {FieldValues} from "react-hook-form";
-import {auth} from "@/lib/auth";
-import {headers} from "next/headers";
 import {FetchResult, fetchWrapper} from "@/lib/fetch-wrapper";
 import {toBidStatusName} from "@/lib/utils";
 import {revalidatePath} from "next/cache";

@@ -1,18 +1,17 @@
-﻿'use client' // Error boundaries must be Client Components
+﻿'use client'
 
 import {useEffect} from 'react'
 import {Card, CardContent, CardFooter, CardHeader} from "@/components/ui/card";
 import {Bug} from "lucide-react";
 import {Button} from "@/components/ui/button";
 
-export default function ErrorPage(
-    {
-        error,
-        retry,
-    }: {
-        error: unknown
-        retry: () => void
-    }) {
+export default function ErrorPage({
+                                      error,
+                                      retry,
+                                  }: {
+    error: Error & { digest?: string }
+    retry: () => void
+}) {
     useEffect(() => {
         // Log the error to an error reporting service
         console.error(error)
@@ -24,13 +23,14 @@ export default function ErrorPage(
                 <div className='flex flex-col items-center gap-2'>
                     <Bug className='h-32 w-32'/>
                     <h2 className='text-3xl font-semibold text-destructive whitespace-nowrap'>
-                        Server Error!
+                        Server error!
                     </h2>
                 </div>
             </CardHeader>
             <CardContent>
                 <div className='flex justify-center text-muted-foreground text-xl'>
-                    {process.env.NODE_ENV === 'development' ? error.message : 'An unexpected error occurred.'}
+                    {process.env.NODE_ENV === 'development'
+                        ? error.message : 'An unexpected error occurred.'}
                 </div>
             </CardContent>
             <CardFooter>
@@ -42,6 +42,7 @@ export default function ErrorPage(
                     Try again
                 </Button>
             </CardFooter>
+
         </Card>
     )
 }

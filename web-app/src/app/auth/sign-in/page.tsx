@@ -1,5 +1,5 @@
 ﻿import {Suspense} from "react";
-import {Lock, Search} from "lucide-react";
+import {Lock} from "lucide-react";
 import {Card} from "@/components/ui/card";
 import LoginButton from "@/components/nav/LoginButton";
 
