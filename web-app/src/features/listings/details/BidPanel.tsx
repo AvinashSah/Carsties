@@ -16,7 +16,7 @@ export default async function BidPanel({bids, auction}: Props) {
     const highBid = bids.reduce((prev, current) => {
         return Math.max(prev, Number(current.amount));
     }, 0);
-    const isSold = auction.currentHighBid > auction.reservePrice;
+    const isSold = auction.currentHighBid > 0 && auction.currentHighBid >= auction.reservePrice;
 
     return (
         <BidPanelContent

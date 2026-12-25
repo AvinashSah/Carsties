@@ -20,7 +20,7 @@ public class DbInitializer
             .Build();
 
         var result = upgrader.PerformUpgrade();
-        if (result.Successful)
+        if (!result.Successful)
         {
             throw result.Error;
         }

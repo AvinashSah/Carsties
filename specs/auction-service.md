@@ -50,7 +50,7 @@ All three are published via the Wolverine EF Core outbox (`IDbContextOutbox<Auct
 ## Events consumed
 
 - **BidService.BidPlaced** - Updates `CurrentHighBid` when the incoming bid is `Accepted`/`AcceptedBelowReserve` and higher than the current value
-- **BidService.AuctionFinished** - Sets `Winner`/`SoldAmount` (if `ItemSold`) and moves `Status` to `Finished` or `ReserveNotMet` depending on whether `SoldAmount > ReservePrice`
+- **BidService.AuctionFinished** - Sets `Winner`/`SoldAmount` (if `ItemSold`) and moves `Status` to `Finished` or `ReserveNotMet` depending on whether `SoldAmount >= ReservePrice`
 
 Also listens on `wolverine-dead-letter-queue`: a `DeadLetterHandler` logs any `AuctionCreated` message that lands there (test/demo hook, not part of normal flow).
 
