@@ -18,8 +18,17 @@ New to microservices? This is a complete, working example you can run with a few
 ![RabbitMQ](https://img.shields.io/badge/RabbitMQ_4-FF6600?style=for-the-badge&logo=rabbitmq&logoColor=white)
 ![Meilisearch](https://img.shields.io/badge/Meilisearch-FF5CAA?style=for-the-badge&logo=meilisearch&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker_Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+<br/>
+![OAuth 2.0 with PKCE](https://img.shields.io/badge/OAuth_2.0_+_PKCE-EB5424?style=for-the-badge)
+![OpenID Connect](https://img.shields.io/badge/OpenID_Connect-F78C40?style=for-the-badge&logo=openid&logoColor=white)
+![JWT](https://img.shields.io/badge/JWT_Bearer-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)
+<br/>
+![REST](https://img.shields.io/badge/REST-0F766E?style=for-the-badge)
+![gRPC](https://img.shields.io/badge/gRPC-244C5A?style=for-the-badge)
+![Pub/sub events](https://img.shields.io/badge/Pub%2FSub_Events-B45309?style=for-the-badge)
+![SignalR](https://img.shields.io/badge/SignalR-512BD4?style=for-the-badge)
 
-[Architecture](#architecture) • [Tech stack](#tech-stack) • [Services](#services) • [Run with Docker](#run-with-docker) • [Run locally](#run-locally-for-development) • [API](#api-reference) • [Learn from the code](#learn-from-the-code) • [Setup help](#setup-help)
+[Architecture](#architecture) • [Authorization](#authentication-and-authorization) • [Data integration](#data-integration) • [Tech stack](#tech-stack) • [Services](#services) • [Run with Docker](#run-with-docker) • [Run locally](#run-locally-for-development) • [API](#api-reference) • [Learn from the code](#learn-from-the-code) • [Setup help](#setup-help)
 
 </div>
 
@@ -32,7 +41,7 @@ New to microservices? This is a complete, working example you can run with a few
 - **Automatic closing**: a durable scheduled message ends each new auction at its end time and picks the winner.
 - **Search**: full-text search with filters (live, ending soon, completed), sorting and paging.
 - **Live updates**: new auctions, bids and results are pushed to the browser over SignalR.
-- **Sign-in**: OpenID Connect with a dedicated identity server, including user registration.
+- **Sign-in**: OpenID Connect and OAuth 2.0 with a dedicated identity server, including user registration.
 
 ## Architecture
 
@@ -168,6 +177,56 @@ sequenceDiagram
 | `BidPlaced` | BidService | AuctionService, SearchService, NotificationService |
 | `AuctionFinished` | BidService | AuctionService, SearchService, NotificationService |
 
+## Authentication and authorization
+
+IdentityService signs users in and issues tokens. The gateway, AuctionService and BidService each validate those tokens themselves.
+
+| Standard | How Carsties uses it | Where |
+|---|---|---|
+| **OAuth 2.0 authorization code flow** ([RFC 6749](https://datatracker.ietf.org/doc/html/rfc6749)) | The web app (`nextApp` client) gets an access token with the `auctionApp` scope. | [Config.cs](IdentityService/Config.cs) |
+| **PKCE** ([RFC 7636](https://datatracker.ietf.org/doc/html/rfc7636)) | Ties the authorization code to the client that asked for it. The web app sends it, and IdentityServer requires it by default. | [auth.ts](web-app/src/lib/auth.ts) |
+| **OpenID Connect** ([Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html)) | Adds user identity through the `openid` and `profile` scopes, the discovery document and the user info endpoint. | [Config.cs](IdentityService/Config.cs), [auth.ts](web-app/src/lib/auth.ts) |
+| **JWT** ([RFC 7519](https://datatracker.ietf.org/doc/html/rfc7519)) | The access token format, signed with RS256. A custom `username` claim identifies the user. | [CustomProfileService.cs](IdentityService/Services/CustomProfileService.cs) |
+| **Bearer tokens** ([RFC 6750](https://datatracker.ietf.org/doc/html/rfc6750)) | The Next.js server sends the token to the gateway in the `Authorization` header. | [fetch-wrapper.ts](web-app/src/lib/fetch-wrapper.ts) |
+
+A second client, `bruno`, uses the resource owner password grant so you can get a token from an API testing tool. It is for local testing only: [RFC 9700](https://datatracker.ietf.org/doc/html/rfc9700) says that grant must not be used.
+
+**What is checked, and where**
+
+| Layer | Check |
+|---|---|
+| **GatewayService** | Auction and bid writes need a valid token. Auction and bid reads, search and the SignalR hub are public. |
+| **AuctionService** | `[Authorize]` on writes, then an ownership check: only the seller can update or delete an auction. |
+| **BidService** | `RequireAuthorization()` on placing a bid, then a rule that sellers can't bid on their own auctions. |
+
+> [!NOTE]
+> This setup is simplified for learning. The APIs don't check the token's audience or its `auctionApp` scope, there are no roles, access tokens last 30 days with no refresh token, and the internal gRPC call is not authenticated. Tighten these, and use HTTPS, before a real deployment.
+
+## Data integration
+
+The services share data in several ways, each chosen for a different need.
+
+| Style | Technology | Timing | Used for |
+|---|---|---|---|
+| **Request/response** | REST over HTTP, through YARP | Synchronous | The web app reading and changing auctions, bids and search results |
+| **Service-to-service call** | gRPC with Protocol Buffers | Synchronous | BidService looking up an auction it has no local copy of |
+| **Publish/subscribe** | RabbitMQ fanout exchanges, WolverineFx | Asynchronous | Telling every interested service about a change |
+| **Transactional outbox** | WolverineFx with EF Core and PostgreSQL | Asynchronous | Saving an auction and its event in one transaction |
+| **Scheduled message** | WolverineFx, stored in PostgreSQL | Delayed | Closing an auction at its end time |
+| **Server push** | SignalR | Real time | Sending new auctions, bids and results to browsers |
+
+Events also keep **local copies** of data, so services don't query each other's databases:
+
+| Copy | Source | Kept current by |
+|---|---|---|
+| Search index in Meilisearch | AuctionService and BidService | All five events |
+| Auction end time, seller and reserve price in the `bids` database | AuctionService | `AuctionCreated` |
+| Current high bid and result in the `auctions` database | BidService | `BidPlaced`, `AuctionFinished` |
+
+These copies are **eventually consistent**: a new bid can take a moment to appear in search.
+
+BidService saves a bid with Dapper and then publishes `BidPlaced` as a separate step. Unlike AuctionService, a crash between the two could lose the event.
+
 ## Tech stack
 
 <p align="center">
@@ -183,6 +242,7 @@ sequenceDiagram
 | **Backend** | ASP.NET Core on .NET 11 (.NET 10 for IdentityService) | All backend services |
 | | YARP | API gateway and reverse proxy |
 | | Duende IdentityServer 8, ASP.NET Core Identity | Sign-in, tokens and user accounts |
+| | ASP.NET Core JWT bearer authentication | Token validation in the gateway, AuctionService and BidService |
 | | WolverineFx | Messaging, outbox and scheduled messages |
 | | gRPC | Direct BidService to AuctionService calls |
 | | SignalR | WebSocket push to browsers |
@@ -257,10 +317,30 @@ NEXT_PUBLIC_BASE_API=http://localhost:6001
 **3. Build and start everything**
 
 ```bash
+docker compose build    # build the service images
+docker compose up -d    # start everything in the background
+```
+
+Or do both in one command:
+
+```bash
 docker compose up -d --build
 ```
 
 The first build downloads all the images and packages, so it takes longer than later ones. Check progress with `docker compose ps`.
+
+After that, choose the command that fits:
+
+| Command | What it does |
+|---|---|
+| `docker compose up` | Starts the whole app from the images you already built, with logs in your terminal. `Ctrl+C` stops it. |
+| `docker compose up -d` | The same, in the background |
+| `docker compose up -d --build` | Rebuilds after a code change, then replaces the containers that changed |
+| `docker compose up -d --build bid-svc` | Rebuilds and restarts one service |
+| `docker compose up -d postgres meilisearch rabbitmq` | Starts only the databases and RabbitMQ |
+| `docker compose logs -f bid-svc` | Follows the logs of one service |
+
+The `-d` (detached) flag belongs to `up`. `docker compose build` doesn't have one.
 
 **4. Open http://localhost:3000**
 
@@ -280,6 +360,41 @@ Databases are created and filled with 38 demo cars on first start. Sign in with 
 docker compose down      # keep the data
 docker compose down -v   # also delete all data, for a clean start
 ```
+
+### Scale the services
+
+You can run several copies of AuctionService, SearchService and BidService. Each one publishes a fixed port on your machine, which only one container can use, so remove those ports first. The gateway still reaches the services over the Docker network.
+
+**1. Create `docker-compose.scale.yml`** next to `docker-compose.yml`. The `!reset` tag needs Docker Compose 2.24.4 or later.
+
+```yaml
+services:
+  auction-svc:
+    ports: !reset []
+  search-svc:
+    ports: !reset []
+  bid-svc:
+    ports: !reset []
+```
+
+**2. Start the app once without scaling**, as in [step 3 above](#run-with-docker), so that only one copy of each service creates and fills its database.
+
+**3. Scale up**
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.scale.yml up -d --scale search-svc=3 --scale bid-svc=2
+```
+
+To go back to one copy of each, run `docker compose up -d`.
+
+Copies of a service share the same RabbitMQ queues, so each event is handled by one of them. Docker's DNS spreads the gateway's new connections across the copies, but the gateway reuses open connections, so requests may not be split evenly.
+
+| Service | Can you add copies? |
+|---|---|
+| `auction-svc`, `search-svc`, `bid-svc` | Yes, with the file above. Copies can process events for the same auction at the same time, and the handlers don't guard against overlapping updates. |
+| `notification-svc` | Not yet. Each event reaches one copy, so browsers connected to the others would miss it. It needs a SignalR backplane, such as Redis. |
+| `gateway-svc`, `web-app`, `identity-svc` | Not as configured. Browsers use their fixed ports, so they need a load balancer in front. IdentityService copies would also need to share their data protection keys. |
+| `postgres`, `rabbitmq`, `meilisearch` | No. Copies would share one data volume. These need their own clustering or replication. |
 
 ### Admin tools
 
@@ -396,7 +511,34 @@ Each part of the project shows a pattern you'll meet in real systems. Pick one a
 | **OpenID Connect sign-in**: tokens, clients and scopes | [IdentityService/Config.cs](IdentityService/Config.cs) and [auth.ts](web-app/src/lib/auth.ts) |
 | **Two styles of data access**: EF Core and Dapper | [AuctionService/Data](AuctionService/Data) and [BidService/Data](BidService/Data) |
 
-**Things to try**
+### Language and library features
+
+The minimum version is the first one that supports the feature. Although the services target .NET 11, the C# features listed here need only C# 12 or earlier.
+
+| Feature | Minimum version | Example |
+|---|---|---|
+| Primary constructors | C# 12 (.NET 8) | [AuctionsController.cs](AuctionService/Controllers/AuctionsController.cs) |
+| Collection expressions, `[a, b]` | C# 12 (.NET 8) | [Config.cs](IdentityService/Config.cs) |
+| `required` members | C# 11 (.NET 7) | [BidPlaced.cs](ServiceContracts/BidPlaced.cs) |
+| Raw string literals, `"""` | C# 11 (.NET 7) | SQL in [BidRepository.cs](BidService/Data/BidRepository.cs) |
+| `IExceptionHandler` | ASP.NET Core 8 | [GlobalExceptionHandler.cs](AuctionService/Errors/GlobalExceptionHandler.cs) |
+| `proxy.ts`, which replaces `middleware.ts` | Next.js 16 | [proxy.ts](web-app/src/proxy.ts) |
+| `cacheComponents` and stable `reactCompiler` options | Next.js 16 | [next.config.ts](web-app/next.config.ts) |
+| `partialPrefetching` option | Next.js 16.3 | [next.config.ts](web-app/next.config.ts) |
+
+### Interesting types
+
+| Type | Why it is used |
+|---|---|
+| `IDbContextOutbox<AuctionDbContext>` (WolverineFx) | Saves EF Core changes and outgoing events in one transaction. |
+| `IMessageBus` (WolverineFx) | Publishes events, and schedules one for later with `ScheduleAsync`, so no polling job is needed to close auctions. |
+| `record CheckAuctionEnded` | A small message that never changes, so a one-line record fits. |
+| `DateTimeOffset` | Gives the scheduler an exact UTC moment, so a server's time zone can't shift the end of an auction. |
+| `IProfileService` (Duende) | The extension point for adding the `username` claim to tokens. |
+| `ClaimsPrincipal` | Gives the bid endpoint the signed-in user from the validated token, so the bidder's name never comes from the request. |
+| `FetchResult<T>` (TypeScript) | A union of success and failure. The compiler makes callers check `ok` before they use `data`. |
+
+### Things to try
 
 1. Keep the [RabbitMQ management page](http://localhost:15672) open while you place a bid, and watch the messages move through the queues.
 2. Stop one service with `docker compose stop search-svc`, create an auction, then run `docker compose start search-svc`. The auction appears in search once the service catches up.
